@@ -10,7 +10,7 @@
 πάροχο AI. Οι πραγματικές ρυθμίσεις ασφάλειας και αποθήκευσης πρέπει να ελεγχθούν
 πριν από το production.
 
-Για εγκατάσταση και δοκιμές: [Οδηγίες ανάπτυξης](DEVELOPMENT.md),
-[έλεγχοι](TESTING.md) και [αρχιτεκτονική](ARCHITECTURE.md). Για τους ελέγχους
-πριν από δημοσίευση: [Security release gate](SECURITY_RELEASE_GATE.md) και
+Για εγκατάσταση και δοκιμές: [Οδηγίες ανάπτυξης](development/DEVELOPMENT.md),
+[έλεγχοι](development/TESTING.md) και [αρχιτεκτονική](architecture/ARCHITECTURE.md). Για τους ελέγχους
+πριν από δημοσίευση: [Security release gate](security/SECURITY_RELEASE_GATE.md) και
 [Release runbook](engineering/RELEASE_RUNBOOK.md).

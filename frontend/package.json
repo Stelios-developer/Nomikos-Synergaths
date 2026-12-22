@@ -7,8 +7,8 @@
     "dev": "vite",
     "build": "tsc -b && vite build",
     "lint": "oxlint src tests vite.config.ts",
-    "test:brand": "node --test tests/brand.test.mjs",
-    "test": "node --experimental-strip-types --test tests/*.test.mjs",
+    "test:brand": "node --test tests/app/brand.test.mjs",
+    "test": "node --experimental-strip-types --test \"tests/**/*.test.mjs\"",
     "preview": "vite preview",
     "demo": "vite --config demo/vite.config.mjs"
   },

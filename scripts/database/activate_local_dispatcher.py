@@ -18,7 +18,7 @@ import psycopg
 from psycopg.conninfo import make_conninfo
 from db.migrate import migrate
 from db.vector_store import PgVectorStore, VectorSettings
-from services.analysis_dispatcher import DispatchClient
+from analysis.analysis_dispatcher import DispatchClient
 
 
 def main():
@@ -42,7 +42,7 @@ def main():
         )
     os.chdir(ROOT / "backend")
     load_dotenv(ROOT / "backend/.env")
-    from services.workspace_lock import storage_maintenance
+    from documents.workspace_lock import storage_maintenance
 
     owner, runtime = local_connections()
     before = dotenv_values(ROOT / "backend/.env")

@@ -27,13 +27,13 @@ jobs:
         with:
           python-version: "3.11"
       - name: Reject private runtime files and recognizable secrets
-        run: python scripts/check_git_index.py
+        run: python scripts/quality/check_git_index.py
       - name: Test the index safety checker
         run: python -m unittest discover -s scripts/tests -p 'test_*.py'
       - name: Architecture, import graph and documentation links
         run: python scripts/quality/repository_check.py
       - name: Dependency lock provenance
-        run: python scripts/lock_dependencies.py --check
+        run: python scripts/dependencies/lock_dependencies.py --check
 
   backend-tests:
     runs-on: ubuntu-latest
@@ -58,7 +58,7 @@ jobs:
           pip install --require-hashes --only-binary=:all: -r requirements-test.lock
 
       - name: Run tests
-        run: pytest --cov=services --cov=routers --cov=db --cov-report=term-missing
+        run: pytest --cov=agents --cov=analysis --cov=audit --cov=db --cov=documents --cov=evaluation --cov=llm --cov=observability --cov=retrieval --cov=security --cov=shared --cov=workflows --cov-report=term-missing
       - name: Python static correctness
         run: python -m ruff check . ../scripts --select E9,F63,F7,F82
       - name: Real SQL isolation and durable-job integration

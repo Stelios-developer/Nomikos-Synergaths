@@ -9,7 +9,7 @@ import subprocess
 import sys
 
 ROOT = Path(__file__).resolve().parents[2]
-sys.path.insert(0, str(ROOT / "scripts"))
+sys.path.insert(0, str(ROOT / "scripts/quality"))
 from check_git_index import TOKEN_PATTERNS, configured_secrets, forbidden_path
 
 
@@ -55,11 +55,11 @@ def inspect_sources(sources):
             except SyntaxError:
                 problems.append(f"Invalid Python syntax: {path}")
                 continue
-            if path.startswith(("backend/services/", "backend/db/")):
+            if path.startswith("backend/") and "tests/" not in path and not path.endswith(("routes.py", "main.py")):
                 for node in ast.walk(tree):
-                    modules = ([node.module or ""] if isinstance(node, ast.ImportFrom)
+                    modules = ([node.module or "", *(f"{node.module}.{item.name}" for item in node.names)] if isinstance(node, ast.ImportFrom)
                                else [item.name for item in node.names] if isinstance(node, ast.Import) else [])
-                    if any(module == "main" or module.startswith("routers") for module in modules):
+                    if any(module == "main" or module.endswith("routes") for module in modules):
                         problems.append(f"Domain/storage imports HTTP composition: {path}")
         if path.startswith("frontend/src/") and path.endswith((".ts", ".tsx")):
             graph[path] = []
@@ -73,7 +73,7 @@ def inspect_sources(sources):
                     problems.append(f"Unresolved local import: {path}: {imported}")
                 elif target.endswith((".ts", ".tsx")):
                     graph[path].append(target)
-                    if path.startswith("frontend/src/api/") and "/components/" in target:
+                    if path.startswith("frontend/src/shared/api/") and target.endswith(".tsx"):
                         problems.append(f"Transport imports UI: {path}")
     return problems + cycles(graph)
 

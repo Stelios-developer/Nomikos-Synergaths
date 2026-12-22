@@ -14,9 +14,10 @@ import psycopg
 import pytest
 
 from integration_tests.test_pgvector import store, add
-from services.analysis_jobs import JobLedger, AnalysisJobConflict
-from services.analysis_dispatcher import DispatchClient, AnalysisDispatcher
-from services import case_store, pdf_storage
+from analysis.analysis_jobs import JobLedger, AnalysisJobConflict
+from analysis.analysis_dispatcher import DispatchClient, AnalysisDispatcher
+from analysis import case_store
+from documents import pdf_storage
 
 
 @pytest.fixture
@@ -204,7 +205,9 @@ def test_cancel_fences_inflight_case_commit_without_overwriting_previous_result(
 
 
 def test_browser_close_does_not_cancel_background_work(system, monkeypatch):
-    from services import analysis_dispatcher, analysis_jobs, n8n_orchestrator, security
+    from analysis import analysis_dispatcher, analysis_jobs
+    from security import security
+    from workflows import n8n_orchestrator
 
     jobs, client = system
     add(jobs.store)
@@ -280,14 +283,15 @@ def test_job_http_controls_are_tenant_scoped_csrf_guarded_and_metadata_only(
     monkeypatch.setenv("ANALYSIS_DISPATCH_ENABLED", "false")
     import main
     from fastapi.testclient import TestClient
-    from services import analysis_jobs, observability
-    from services.authentication import require_authenticated_user
-    from services.session_scope import get_session_id
+    from analysis import analysis_jobs
+    from observability import observability
+    from security.authentication import require_authenticated_user
+    from security.session_scope import get_session_id
 
     jobs, _client = system
     add(jobs.store)
     import db.vector_store as vectors
-    import routers.analysis as analysis_routes
+    import analysis.routes as analysis_routes
 
     monkeypatch.setattr(vectors, "_collection", jobs.store)
     monkeypatch.setattr(analysis_routes, "ledger", lambda: jobs)
@@ -358,7 +362,7 @@ def test_job_http_controls_are_tenant_scoped_csrf_guarded_and_metadata_only(
 
 
 def test_expired_stage_budget_fences_save_even_before_job_deadline(system):
-    from services.budget import operation_budget, BudgetExpired
+    from llm.budget import operation_budget, BudgetExpired
 
     jobs, client = system
     add(jobs.store)
@@ -391,9 +395,9 @@ def test_actual_process_loss_and_restart_never_replays_delivered_work(system, tm
 import os,time
 from pathlib import Path
 from db.vector_store import PgVectorStore,VectorSettings
-from services.analysis_dispatcher import AnalysisDispatcher,DispatchClient
-from services.analysis_jobs import JobLedger
-from services import case_store
+from analysis.analysis_dispatcher import AnalysisDispatcher,DispatchClient
+from analysis.analysis_jobs import JobLedger
+from analysis import case_store
 store=PgVectorStore(VectorSettings(os.environ['DMC_TEST_VECTOR_URL'],3,'synthetic-integration'))
 jobs=JobLedger(store)
 def transport(filename,workspace,job_id,**options):
@@ -510,7 +514,7 @@ def test_saved_result_is_exact_to_attempt_and_current_source_generation(system):
 
 
 def test_cancellation_ack_is_serialized_with_case_commit(system):
-    from services.workspace_lock import workspace_access
+    from documents.workspace_lock import workspace_access
 
     jobs, client = system
     add(jobs.store)

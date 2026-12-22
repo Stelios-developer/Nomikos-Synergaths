@@ -9,9 +9,9 @@ SHA-256 hashes; `backend/dependency-locks.json` binds input/output bytes. Root c
 reject drift. Regeneration requires review, tests and a new advisory audit.
 
 ```powershell
-backend/.venv/Scripts/python.exe scripts/lock_dependencies.py --check
+backend/.venv/Scripts/python.exe scripts/dependencies/lock_dependencies.py --check
 # Deliberate maintenance with the reviewed uv executable installed:
-backend/.venv/Scripts/python.exe scripts/lock_dependencies.py
+backend/.venv/Scripts/python.exe scripts/dependencies/lock_dependencies.py
 ```
 
 A clean `.venv-build` was populated from wheel/hash locks. Regression tests,

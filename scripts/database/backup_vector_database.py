@@ -11,7 +11,7 @@ import subprocess
 import uuid
 
 from setup_vector_database import ROOT, local_connections
-from services.backup_crypto import seal, restore_bytes
+from security.backup_crypto import seal, restore_bytes
 import psycopg
 from psycopg import sql
 

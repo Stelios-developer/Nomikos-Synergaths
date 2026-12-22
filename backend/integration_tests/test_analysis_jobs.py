@@ -4,7 +4,7 @@ import os
 import psycopg
 import pytest
 
-from services.analysis_jobs import AnalysisJobConflict, JobLedger
+from analysis.analysis_jobs import AnalysisJobConflict, JobLedger
 from integration_tests.test_pgvector import add, store
 
 
@@ -113,14 +113,10 @@ def test_document_erasure_removes_only_its_jobs_and_rejects_late_callbacks(store
 
 @pytest.fixture
 def bridge(store, tmp_path, monkeypatch):
-    from services import (
-        analysis_jobs,
-        case_store,
-        n8n_orchestrator,
-        analysis_dispatcher,
-        pdf_storage,
-        security,
-    )
+    from analysis import analysis_jobs, case_store, analysis_dispatcher
+    from documents import pdf_storage
+    from security import security
+    from workflows import n8n_orchestrator
 
     monkeypatch.setattr(case_store, "CASE_DB_PATH", str(tmp_path / "cases.sqlite"))
     monkeypatch.setattr(pdf_storage, "PDF_STORAGE_DIR", str(tmp_path / "pdfs"))

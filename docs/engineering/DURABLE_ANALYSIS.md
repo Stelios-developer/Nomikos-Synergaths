@@ -90,5 +90,5 @@ and removes saved cases; it does not erase backups or accepted remote requests.
 Off-machine recovery, real hosted fault/load tests and signed release verification
 remain separate gates. No paid model-quality evaluation was performed.
 
-See [operations](../OPERATIONS.md), [API contracts](../API_CONTRACTS.md) and the
+See [operations](../operations/OPERATIONS.md), [API contracts](../architecture/API_CONTRACTS.md) and the
 [validation record](VALIDATION.md) for commands, exact evidence and scope.

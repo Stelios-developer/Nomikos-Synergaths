@@ -11,10 +11,19 @@ RUN apk add --no-cache python-3.12=3.12.16-r1 libstdc++=16.2.0-r2 libgomp=16.2.0
 RUN addgroup -g 10001 dmc && adduser -D -u 10001 -G dmc dmc \
     && mkdir -p /data/pdfs && chown -R 10001:10001 /data \
     && apk del wolfi-base apk-tools busybox
+COPY agents ./agents
+COPY analysis ./analysis
+COPY audit ./audit
 COPY db ./db
-COPY services ./services
-COPY routers ./routers
-COPY main.py contracts.py ./
+COPY documents ./documents
+COPY evaluation ./evaluation
+COPY llm ./llm
+COPY observability ./observability
+COPY retrieval ./retrieval
+COPY security ./security
+COPY shared ./shared
+COPY workflows ./workflows
+COPY main.py ./
 ENV PDF_STORAGE_DIR=/data/pdfs DOCUMENT_CASE_DB_PATH=/data/document_cases.db \
     EVAL_DB_PATH=/data/evaluation.db OBSERVABILITY_DB_PATH=/data/observability.db
 USER 10001:10001

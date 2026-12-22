@@ -76,7 +76,7 @@ def node(config):
 async def backend_check(cookie, user_id, *, denied=False):
     from fastapi import HTTPException
     from starlette.requests import Request
-    from services.authentication import (
+    from security.authentication import (
         start_auth_pool,
         close_auth_pool,
         require_authenticated_user,

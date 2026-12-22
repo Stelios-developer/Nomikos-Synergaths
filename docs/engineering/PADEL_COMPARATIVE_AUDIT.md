@@ -42,7 +42,7 @@ Status meanings: **added** = implemented here and locally tested; **existing**
 
 | Strength found in Padel | Specific source evidence in Padel | DMC adaptation and status |
 | --- | --- | --- |
-| Domain boundaries are explained | `docs/ARCHITECTURE.md`, `docs/CODE-MAP.md` | **Added:** machine-checked storage/domain-to-HTTP boundary and browser transport-to-UI boundary; architecture decision records the scope. |
+| Domain boundaries are explained | `docs/architecture/ARCHITECTURE.md`, `docs/CODE-MAP.md` | **Added:** machine-checked storage/domain-to-HTTP boundary and browser transport-to-UI boundary; architecture decision records the scope. |
 | One reproducible developer entry point | root `package.json`, `scripts/quality/checks.mjs` | **Added:** root `check`, `test`, `test:backend`, `test:ui`, `audit:python`; fixed argument arrays, explicit working directories and nonzero failures. |
 | Import graph checks catch architectural erosion | `scripts/quality/paths.mjs`, repository-quality documentation | **Added:** local imports, cycles including type dependencies, Node/operator imports in browser, Python AST syntax, local Markdown targets. Static conventions do not prove every dynamic import. |
 | Shared request rules prevent API drift | contract-test modules, HTTP contract YAML | **Added:** common question/history contracts across assistant, research, supervisor and panel. Only user/assistant history roles; bounded counts and sizes; reject unknown fields. Consumer/provider integration generation remains **next**. |
@@ -129,7 +129,7 @@ locks and candidate image verification supersede the initial status below.
 See [current validation](VALIDATION.md), [storage](SECURE_STORAGE.md),
 [analysis coordination](DURABLE_ANALYSIS.md) and [images](DEPENDENCIES.md).
 
-- Transport and lifecycle: `frontend/src/api/http.ts`, `resource.ts`, shared
+- Transport and lifecycle: `frontend/src/shared/api/http.ts`, `resource.ts`, shared
   types, document list, chat, intelligence panel, auth session remount and
   application error boundary.
 - Backend: shared request contracts, safe problems, revision compare-and-swap,
@@ -146,7 +146,7 @@ API, Pillow and setuptools, with synchronized OTel exporters and a clean
 `pip check`. ChromaDB 1.5.9 remains blocked: four GHSA records plus their PYSEC
 aliases, not eight independently counted vulnerabilities. Zod was updated in
 both Node lockfiles after the new npm advisory was reproduced. See the
-[release gate](../SECURITY_RELEASE_GATE.md) for the remaining production limits.
+[release gate](../security/SECURITY_RELEASE_GATE.md) for the remaining production limits.
 
 A separate clean PDF-worker virtualenv audit checked 15 packages and passed
 after updating its old inherited pip. CI scans backend and worker environments

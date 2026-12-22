@@ -55,7 +55,7 @@ service has loaded this code.
 - Added source-review gating for recognized monetary amounts after three
   regression examples reproduced false positive model verdicts. The guard is
   heuristic and does not cover every way to express an amount.
-- `backend/evaluation/run_claim_gate.py`: 9 development text cases with a
+- `backend/evaluation/offline/run_claim_gate.py`: 9 development text cases with a
   mocked, overconfident auditor. Zero selected role/date/amount cases bypassed
   review, but an unsupported termination claim was still marked supported. The harness
   exits nonzero: this is an unresolved actual safety limitation, not a successful
