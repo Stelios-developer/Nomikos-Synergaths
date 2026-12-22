@@ -4,7 +4,7 @@ retrieved evidence in parallel, followed by a Moderator that synthesizes
 their agreement/disagreement into one final recommendation.
 
 This is architecturally distinct from both other multi-agent patterns in
-the app: the Supervisor (services/supervisor.py) is a sequential
+the app: the Supervisor (agents/supervisor.py) is a sequential
 tool-calling router that decides which ONE subsystem to invoke next, and
 the Document Assistant is a single grounded-answer flow. The Advisory Panel instead runs three
 differently-instructed agents CONCURRENTLY over one shared retrieval,
@@ -21,7 +21,7 @@ whole visual/architectural point of a panel versus a pipeline.
 
 Design note on grounding: every advisor persona still inherits the same
 document-only constraint as the main RAG system prompt (see
-services/llm.SYSTEM_PROMPT) — only the *interpretive angle* differs
+llm/llm.SYSTEM_PROMPT) — only the *interpretive angle* differs
 (aggressive optimization vs. conservative compliance vs. risk
 assessment), never the evidentiary bar. A panel that let personas
 hallucinate more freely than the base system would be a worse, not

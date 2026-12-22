@@ -2,7 +2,7 @@
 Ingestion pipeline: PDF -> page text -> chunks -> embeddings -> PostgreSQL/pgvector.
 
 Step 3 of the implementation plan covers digital PDFs only (PyMuPDF).
-OCR for scanned PDFs is added later in services/ocr.py (step 11); the
+OCR for scanned PDFs is added later in documents/ocr.py (step 11); the
 `extract_pages` function below already returns a per-page char count so
 the scanned/digital decision can be wired in without changing callers.
 """
@@ -99,7 +99,7 @@ def ingest_pdf(pdf_path: str, filename: str, session_id: str = DEFAULT_SESSION_I
     """
     Full pipeline for one PDF: extract -> chunk -> embed -> store.
     `session_id` stamps every chunk so it's only ever visible to the
-    visitor who uploaded it (see services/session_scope.py) — defaults to
+    visitor who uploaded it (see security/session_scope.py) — defaults to
     the shared bucket used before per-visitor isolation existed, so
     callers that don't pass one (tests, direct API usage) are unaffected.
     Returns {"filename", "chunk_count", "method"}.

@@ -8,7 +8,7 @@ import uuid
 
 ROOT = Path(__file__).resolve().parents[2]
 sys.path.insert(0, str(ROOT / "backend"))
-from services.backup_crypto import restore_bytes, seal
+from security.backup_crypto import restore_bytes, seal
 
 CONTAINER = "document-rag-n8n"
 WORKFLOW = "nexusAgentOrchestrator"

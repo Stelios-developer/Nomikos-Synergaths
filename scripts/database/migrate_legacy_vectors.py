@@ -28,9 +28,9 @@ for name, value in settings.items():
         os.environ.setdefault(name, value)
 
 from db.vector_store import PgVectorStore, VectorSettings, row_digest, vector
-from services import pdf_storage
-from services.backup_crypto import file_sha256, restore_bytes, seal
-from services.workspace_lock import storage_maintenance
+from documents import pdf_storage
+from security.backup_crypto import file_sha256, restore_bytes, seal
+from documents.workspace_lock import storage_maintenance
 
 
 def project_path(value):

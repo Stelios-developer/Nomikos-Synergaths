@@ -18,7 +18,7 @@ from psycopg import sql
 from psycopg.conninfo import make_conninfo
 from db.migrate import migrate
 from db.vector_store import PgVectorStore, VectorSettings, row_digest, vector
-from services.backup_crypto import restore_bytes
+from security.backup_crypto import restore_bytes
 
 
 def verified_archive(path):

@@ -12,7 +12,7 @@ and re-tokenized on every call. Fine at the scale a portfolio project's
 document collection will realistically hit; a real production system
 would cache/rebuild the BM25 index on ingestion instead.
 
-Every search function is scoped by session_id (services/session_scope.py)
+Every search function is scoped by session_id (security/session_scope.py)
 so one visitor's retrieval can never surface another visitor's uploaded
 chunks — both the vector query AND the BM25 corpus pull apply the same
 where-filter, since BM25 rebuilds its corpus straight from PostgreSQL/pgvector on

@@ -2,7 +2,7 @@
 Observability: structured logging, per-request cost/token tracking, and
 distributed tracing — the three things you need to answer "why did this
 specific request behave the way it did?" in production, none of which a
-plain print statement or the /evaluation dashboard (services/evaluator.py,
+plain print statement or the /evaluation dashboard (evaluation/evaluator.py,
 which grades answer quality, not system health) can give you.
 
 Three pieces, all threaded through the single request lifecycle:
@@ -13,7 +13,7 @@ Three pieces, all threaded through the single request lifecycle:
    (Datadog, CloudWatch, Loki) without a parsing layer in front of it.
 
 2. Token/cost accounting — every LLM call in the app funnels through
-   services/llm.py, which is instrumented here (see record_llm_usage) to
+   llm/llm.py, which is instrumented here (see record_llm_usage) to
    log its token counts and compute a cost in USD from MODEL_PRICING. Costs
    are accumulated per-request (via a contextvar) and persisted to SQLite
    so /observability/summary can answer "what is this app costing me"
@@ -29,7 +29,7 @@ Three pieces, all threaded through the single request lifecycle:
    OTel API rather than a specific vendor SDK.
 
 LangSmith is deliberately NOT wired up here as code: LangGraph (used by
-services/agent.py) auto-instruments itself the moment LANGCHAIN_TRACING_V2=
+agents/agent.py) auto-instruments itself the moment LANGCHAIN_TRACING_V2=
 true / LANGCHAIN_API_KEY are set in the environment — see .env.example.
 That's a genuine zero-code integration, not a gap.
 """
@@ -202,8 +202,8 @@ def submit_with_context(executor: Executor, fn: Callable[..., T], *args: Any, **
     request and their spans wouldn't nest under the parent trace.
 
     Used at every ThreadPoolExecutor.submit call site instead of calling it
-    directly — see services/advisory_panel.py, services/debate.py,
-    services/multihop.py.
+    directly — see agents/advisory_panel.py, services/debate.py,
+    agents/multihop.py.
     """
     ctx = contextvars.copy_context()
     return executor.submit(ctx.run, fn, *args, **kwargs)
@@ -214,7 +214,7 @@ def submit_with_context(executor: Executor, fn: Callable[..., T], *args: Any, **
 # ---------------------------------------------------------------------------
 # USD per 1,000,000 tokens. Verified against provider pricing pages as of
 # July 2026 — update alongside ANTHROPIC_MODEL/OPENAI_MODEL in
-# services/llm.py if the default model changes. Unknown models fall back to
+# llm/llm.py if the default model changes. Unknown models fall back to
 # a $0 rate (logged once as a warning) rather than crashing a request.
 #
 # claude-sonnet-5 is at INTRODUCTORY pricing ($2.00/$10.00) through
@@ -248,7 +248,7 @@ def record_llm_usage(
     model: str, call_name: str, input_tokens: int, output_tokens: int, latency_ms: float
 ) -> dict[str, Any]:
     """
-    Call once per completed LLM API call (services/llm.py) with whatever
+    Call once per completed LLM API call (llm/llm.py) with whatever
     token counts the provider's response reported. Logs a structured
     `llm_call` event and, if a request is in flight (see main.py's
     middleware), appends to that request's running cost/token total.
@@ -284,7 +284,7 @@ def get_request_usage_summary() -> dict[str, Any]:
 
 # ---------------------------------------------------------------------------
 # Persistence — one row per completed HTTP request (SQLite, same pattern as
-# services/evaluator.py's evaluations table).
+# evaluation/evaluator.py's evaluations table).
 # ---------------------------------------------------------------------------
 OBS_DB_PATH = os.getenv("OBSERVABILITY_DB_PATH", "./observability.db")
 

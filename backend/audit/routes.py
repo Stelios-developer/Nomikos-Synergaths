@@ -36,11 +36,11 @@ class AuditResponse(BaseModel):
 async def run_audit(request: Request, req: AuditRequest, session_id: str = Depends(get_session_id)):
     """
     Non-streaming JSON endpoint for the Hallucination Auditor
-    (services/auditor.py): grades every sentence of an already-generated
+    (audit/auditor.py): grades every sentence of an already-generated
     answer against indexed citations in a single LLM call. Positive model
     verdicts require human source review. Runs on-demand from the UI after an answer already
     exists — not automatically on every query, unlike the numeric
-    faithfulness score in services/evaluator.py.
+    faithfulness score in evaluation/evaluator.py.
     """
     # A browser-provided citation is untrusted. Require the exact page/text
     # pair to exist in the requesting workspace's current index before asking

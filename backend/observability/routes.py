@@ -8,7 +8,7 @@ router = APIRouter()
 @router.get("/observability/summary")
 async def observability_summary():
     """Aggregate cost/latency across every request the process has handled
-    (persisted in SQLite — see services/observability.py), broken down by
+    (persisted in SQLite — see observability/observability.py), broken down by
     route. This is the "what is this app costing me, and which feature is
     driving it" view — the Advisory Panel/Debate/Research agents fire
     several LLM calls per request, so their per-route cost is expected to

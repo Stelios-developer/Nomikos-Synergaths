@@ -29,7 +29,7 @@ def _stream(question: str, document_filter: str | None, history: list[dict] | No
 @limiter.limit(RATE_LIMIT_RESEARCH)
 async def run_research(request: Request, req: ResearchRequest, session_id: str = Depends(get_session_id)):
     """
-    SSE stream for the Multi-hop Research Agent (services/multihop.py):
+    SSE stream for the Multi-hop Research Agent (agents/multihop.py):
     decomposes a compound question into standalone sub-questions, runs
     retrieval + Corrective RAG grading per sub-question CONCURRENTLY,
     merges the results, and streams one final synthesized answer.

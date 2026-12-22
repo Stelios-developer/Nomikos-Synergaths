@@ -1,6 +1,6 @@
 """
 Persists uploaded PDFs to disk so citations can later be traced back to
-the original page (see routers/documents.py :: get_page_image).
+the original page (see documents/routes.py :: get_page_image).
 
 Before this module existed, /upload wrote the file to a NamedTemporaryFile
 that got deleted right after ingestion — chunks lived on in ChromaDB, but

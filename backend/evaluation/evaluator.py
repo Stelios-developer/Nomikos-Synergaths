@@ -1,6 +1,6 @@
 """
 Evaluation layer: faithfulness + context-relevance scoring via LLM
-judgment (services.llm.score — follows LLM_PROVIDER, same model that
+judgment (llm.llm.score — follows LLM_PROVIDER, same model that
 generated the answer, no separate evaluation model needed). Only scores
 persist to SQLite; raw questions and answers are not retained.
 GET /evaluation aggregates from the same table.
@@ -74,7 +74,7 @@ def evaluate_and_store(
     history: list[dict] | None = None,
 ) -> dict:
     """Runs both scores and persists the result. Called after the streamed
-    answer finishes (see routers/query.py). `history` only affects the
+    answer finishes (see agents/query_routes.py). `history` only affects the
     relevance judgment — faithfulness only ever looks at answer vs. chunks."""
     faithfulness = faithfulness_score(answer, chunks)
     relevance = relevance_score(question, chunks, history)

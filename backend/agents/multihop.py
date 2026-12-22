@@ -1,12 +1,12 @@
 """
 Multi-hop Research Agent — decomposes a compound question into
 standalone sub-questions, runs retrieval + Corrective RAG grading for
-EACH sub-question CONCURRENTLY (reusing services.agent._grade_chunks, so
+EACH sub-question CONCURRENTLY (reusing agents.agent._grade_chunks, so
 the same per-chunk relevance filtering applies here too), merges the
 results, and streams one final answer synthesized across all of them.
 
 Why this matters for RAG quality specifically: the existing agentic
-pipeline (services/agent.py) issues exactly ONE retrieval per question
+pipeline (agents/agent.py) issues exactly ONE retrieval per question
 (with up to 2 rephrase-retries if it comes back empty). That's fine for
 atomic questions, but a compound question like "what's the R&D deduction
 rate, and how does it compare to the equipment depreciation rate, and
@@ -51,7 +51,7 @@ def _decompose(question: str) -> list[str]:
     Splits a compound question into standalone sub-questions in ONE LLM
     call. Falls back to treating the question as atomic (a list of just
     itself) on any parse failure or out-of-bounds result — the same
-    graceful-degradation philosophy as services.agent._grade_chunks:
+    graceful-degradation philosophy as agents.agent._grade_chunks:
     never let a parsing glitch break the request, just fall back to the
     simpler/coarser behavior.
     """
@@ -81,7 +81,7 @@ def _research_subquestion(sub_question: str, document_filter: str | None, sessio
     flags = _grade_chunks(sub_question, chunks)
     relevant = [c for c, keep in zip(chunks, flags) if keep]
     # If grading drops everything, fall back to the unfiltered batch —
-    # same tradeoff services.agent._evaluate makes on give-up: a
+    # same tradeoff agents.agent._evaluate makes on give-up: a
     # sub-question contributing some noisy context beats contributing
     # nothing at all to the final synthesis.
     return relevant if relevant else chunks

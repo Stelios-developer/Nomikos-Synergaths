@@ -395,9 +395,9 @@ def test_actual_process_loss_and_restart_never_replays_delivered_work(system, tm
 import os,time
 from pathlib import Path
 from db.vector_store import PgVectorStore,VectorSettings
-from services.analysis_dispatcher import AnalysisDispatcher,DispatchClient
-from services.analysis_jobs import JobLedger
-from services import case_store
+from analysis.analysis_dispatcher import AnalysisDispatcher,DispatchClient
+from analysis.analysis_jobs import JobLedger
+from analysis import case_store
 store=PgVectorStore(VectorSettings(os.environ['DMC_TEST_VECTOR_URL'],3,'synthetic-integration'))
 jobs=JobLedger(store)
 def transport(filename,workspace,job_id,**options):

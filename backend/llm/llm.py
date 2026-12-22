@@ -6,7 +6,7 @@ app (generation, the agent's evaluate/rephrase/condense steps, and the
 faithfulness/relevance evaluator) follows that one setting.
 
 Every provider call in this module is wrapped with a tracing span
-(services.observability.traced_span) and reports its token usage/cost
+(observability.observability.traced_span) and reports its token usage/cost
 (record_llm_usage) — this is the single choke point all LLM calls in the
 app pass through, so instrumenting it here covers every service (agent,
 advisory panel, debate, multi-hop research, action agent) for free.
@@ -110,8 +110,8 @@ def complete(prompt: str, max_tokens: int = 100) -> str:
     like generate_answer/stream_answer. Used for every small utility call
     in the app that doesn't need the full document-grounded system prompt:
     the agent's evaluate (yes/no), rephrase, and condense-question steps
-    (services/agent.py), and the faithfulness/relevance evaluator
-    (services/evaluator.py).
+    (agents/agent.py), and the faithfulness/relevance evaluator
+    (evaluation/evaluator.py).
     """
     start = time.perf_counter()
     with traced_span("llm.complete", provider=provider()):
@@ -149,7 +149,7 @@ def generate_with_system(
     (which delegates here), so this is a strict generalization — not a
     behavior change for the default case.
 
-    Used directly by the Advisory Panel (services/advisory_panel.py) to
+    Used directly by the Advisory Panel (agents/advisory_panel.py) to
     run several differently-instructed advisor personas over the exact
     same retrieved chunks.
     """
@@ -187,7 +187,7 @@ def generate_with_system(
 
 def generate_answer(question: str, chunks: list[dict], history: list[dict] | None = None) -> str:
     """Single-shot, non-streaming generation. Used by the LangGraph agent's
-    internal generate node (services/agent.py)."""
+    internal generate node (agents/agent.py)."""
     return generate_with_system(question, chunks, SYSTEM_PROMPT, history)
 
 

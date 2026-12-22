@@ -3,13 +3,13 @@ Hallucination Auditor — a dedicated post-generation verification agent
 that asks a model to assess sentences against source chunks. A positive model
 verdict is not independent verification and always requires human review.
 
-This is a different kind of check than services/evaluator.py's
+This is a different kind of check than evaluation/evaluator.py's
 faithfulness score: the evaluator asks the LLM for a single 0.0-1.0
 number for the whole answer, useful as a trend/dashboard metric but
 silent on WHICH part of the answer to distrust. The Auditor instead
 splits the answer into individual sentences and grades each one in a
 single LLM call (same "batch, not N calls" principle as
-services.agent._grade_chunks), returning a per-sentence verdict the UI
+agents.agent._grade_chunks), returning a per-sentence verdict the UI
 can highlight directly.
 
 Design note: this runs ON DEMAND (triggered from the UI after an answer

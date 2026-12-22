@@ -80,7 +80,7 @@ def list_documents(session_id: str = Depends(get_session_id)):
     Derives the document list from chunk metadata already in PostgreSQL
     (no separate documents table) — groups by filename, reporting
     chunk_count, the extraction method, and first-seen upload date.
-    Scoped to the requesting session_id (services/session_scope.py) so
+    Scoped to the requesting session_id (security/session_scope.py) so
     one visitor never sees another visitor's uploads.
     """
     collection = get_collection()

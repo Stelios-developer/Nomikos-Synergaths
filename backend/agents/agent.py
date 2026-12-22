@@ -6,14 +6,14 @@ generate.
 Design note on streaming: LangGraph node functions return plain state
 dicts, which doesn't naturally carry token-by-token output out to an
 HTTP response. So the graph's `generate` node (below) produces a full,
-non-streaming answer via services.llm.generate_answer, and `run_agent`
+non-streaming answer via llm.llm.generate_answer, and `run_agent`
 is the entry point for that fully-agentic, non-streaming path.
 
 The SSE /query endpoint wants streaming, so it uses `agentic_retrieve`
 instead: the exact same _retrieve/_evaluate/_rephrase node functions,
 driven by a plain while-loop rather than the compiled graph, stopping
 right before generation. The router then streams the final answer via
-services.llm.stream_answer. Both paths share the same node logic, so
+llm.llm.stream_answer. Both paths share the same node logic, so
 retrieval behavior never drifts between the streaming and non-streaming
 routes — only how generation is invoked differs.
 
@@ -31,7 +31,7 @@ counts as ground truth — generation is still restricted to whatever
 chunks retrieval actually returns for the (condensed) query.
 
 Design note on session_id: retrieval must be scoped per-visitor
-(services/session_scope.py) so one visitor's agentic loop can never
+(security/session_scope.py) so one visitor's agentic loop can never
 retrieve another visitor's uploaded chunks. session_id flows through
 every state dict and into the one _retrieve call that actually touches
 storage, purely so hybrid_search knows which chunks it's allowed to see
@@ -91,7 +91,7 @@ def _retrieve(state: AgentState) -> AgentState:
 def _extract_bool_list(response: str, expected_length: int) -> list[bool] | None:
     """
     Parses a batch grading response into a list of booleans. Mirrors
-    services.auditor._extract_verdict_list's shape/length validation: the
+    audit.auditor._extract_verdict_list's shape/length validation: the
     response must be a JSON list of exactly `expected_length` booleans, or
     the caller falls back to a safe default instead of trusting a
     malformed length/shape.
@@ -116,7 +116,7 @@ def _grade_chunks(question: str, chunks: list[dict]) -> list[bool]:
     `question` — replacing a coarser whole-context yes/no check with a
     per-chunk verdict, so a mostly-irrelevant retrieval doesn't force a
     full rephrase-retry when a couple of its chunks were actually useful.
-    Reused as-is by services.multihop for per-sub-question grading.
+    Reused as-is by agents.multihop for per-sub-question grading.
 
     Graceful fallback: any parsing failure (wrong shape, wrong length, not
     JSON) marks every chunk as relevant rather than dropping content — a

@@ -6,7 +6,7 @@ from security.session_scope import DEFAULT_SESSION_ID
 
 
 def _seed_collection():
-    # session_id is stamped here because real ingestion (services/ingestion.py)
+    # session_id is stamped here because real ingestion (documents/ingestion.py)
     # always stamps it on every chunk; without it these rows would silently
     # fail retrieval.py's session-scoped where_clause() filter (a metadata
     # key that's simply absent never matches an equality filter), which

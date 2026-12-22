@@ -27,7 +27,7 @@ def _stream(question: str, document_filter: str | None, session_id: str):
 @limiter.limit(RATE_LIMIT_PANEL)
 async def run_panel(request: Request, req: PanelRequest, session_id: str = Depends(get_session_id)):
     """
-    SSE stream for the Advisory Panel (services/advisory_panel.py): three
+    SSE stream for the Advisory Panel (agents/advisory_panel.py): three
     advisor personas (Aggressive Tax Optimizer, Conservative Compliance
     Officer, Risk Assessor) run CONCURRENTLY over the same retrieved
     document chunks, then a Moderator synthesizes their agreement and
