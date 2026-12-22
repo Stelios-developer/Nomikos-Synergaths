@@ -5,7 +5,7 @@ import unittest
 from pathlib import Path
 from unittest.mock import patch
 
-spec = importlib.util.spec_from_file_location("index_check", Path(__file__).resolve().parents[1] / "check_git_index.py")
+spec = importlib.util.spec_from_file_location("index_check", Path(__file__).resolve().parents[1] / "quality/check_git_index.py")
 check = importlib.util.module_from_spec(spec)
 spec.loader.exec_module(check)
 
@@ -26,7 +26,7 @@ class IndexSafetyTests(unittest.TestCase):
         for path in (
             "backend/.env.example", "frontend/.env.production.example",
             "n8n/agent-orchestrator.workflow.json",
-            "n8n/manual-pdf-upload-workflow.template.json", "frontend/src/App.tsx",
+            "n8n/manual-pdf-upload-workflow.template.json", "frontend/src/app/App.tsx",
         ):
             with self.subTest(path=path):
                 self.assertFalse(check.forbidden_path(path))

@@ -5,11 +5,11 @@
   "type": "module",
   "engines": { "node": ">=22.20.0" },
   "scripts": {
-    "check": "node scripts/repository.mjs check",
-    "test": "node scripts/repository.mjs test",
-    "test:backend": "node scripts/repository.mjs backend",
-    "test:integration": "node scripts/repository.mjs integration",
-    "test:ui": "node scripts/repository.mjs ui",
-    "audit:python": "node scripts/repository.mjs audit-python"
+    "check": "node scripts/quality/repository.mjs check",
+    "test": "node scripts/quality/repository.mjs test",
+    "test:backend": "node scripts/quality/repository.mjs backend",
+    "test:integration": "node scripts/quality/repository.mjs integration",
+    "test:ui": "node scripts/quality/repository.mjs ui",
+    "audit:python": "node scripts/quality/repository.mjs audit-python"
   }
 }

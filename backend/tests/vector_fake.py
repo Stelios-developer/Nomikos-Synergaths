@@ -4,7 +4,7 @@ from math import sqrt
 from contextlib import contextmanager
 
 from db.vector_store import validate_batch, workspace
-from services.workspace_lock import workspace_access
+from documents.workspace_lock import workspace_access
 
 
 class MemoryVectors:

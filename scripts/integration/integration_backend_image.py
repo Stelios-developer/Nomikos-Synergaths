@@ -11,9 +11,8 @@ PROGRAM = r"""
 import hashlib,importlib.util,json,os,pathlib,shutil,sys
 expected=json.load(sys.stdin)
 actual={p.relative_to('/app').as_posix():hashlib.sha256(p.read_bytes()).hexdigest()
-        for folder in ('db','services','routers') for p in pathlib.Path('/app',folder).rglob('*.py')}
-for name in ('main.py','contracts.py'):
-    actual[name]=hashlib.sha256(pathlib.Path('/app',name).read_bytes()).hexdigest()
+        for folder in ('agents','analysis','audit','db','documents','evaluation','llm','observability','retrieval','security','shared','workflows') for p in pathlib.Path('/app',folder).rglob('*.py')}
+actual['main.py']=hashlib.sha256(pathlib.Path('/app/main.py').read_bytes()).hexdigest()
 assert actual==expected,'Image/source mismatch'
 assert os.getuid()==10001
 assert importlib.util.find_spec('pip') is None
@@ -35,9 +34,11 @@ def main():
         ["docker", "image", "inspect", "--format", "{{.Id}}", name], text=True
     ).strip()
     backend = ROOT / "backend"
-    files = [backend / name for name in ("main.py", "contracts.py")]
-    for folder in ("db", "services", "routers"):
-        files.extend((backend / folder).rglob("*.py"))
+    files = [backend / "main.py"]
+    for folder in ("agents", "analysis", "audit", "db", "documents", "evaluation", "llm", "observability", "retrieval", "security", "shared", "workflows"):
+        files.extend(
+            p for p in (backend / folder).rglob("*.py") if "offline" not in p.parts
+        )
     expected = {
         p.relative_to(backend).as_posix(): hashlib.sha256(p.read_bytes()).hexdigest()
         for p in files

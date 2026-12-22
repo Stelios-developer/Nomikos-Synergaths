@@ -14,24 +14,30 @@ from slowapi.errors import RateLimitExceeded
 
 load_dotenv()
 
-from routers import advisory_panel, analysis, audit, documents, evaluation, n8n, observability, query, research, supervisor, upload
-from services.observability import (
+from agents import advisory_panel_routes as advisory_panel, query_routes as query, research_routes as research, supervisor_routes as supervisor
+from analysis import routes as analysis
+from audit import routes as audit
+from documents import routes as documents, upload_routes as upload
+from evaluation import routes as evaluation
+from observability import routes as observability
+from workflows import routes as n8n
+from observability.observability import (
     configure_logging, configure_tracing, get_request_usage_summary, logger,
     record_request_metrics, request_id_var, traced_span,
     usage_accumulator_var,
 )
-from services.authentication import AUTH_REQUIRED, close_auth_pool, require_authenticated_user, start_auth_pool
-from services.security import limiter, require_admin_api_key, require_api_key
-from services.request_security import RequestSecurityMiddleware
-from services.workspace_lock import WorkspaceUnavailable
-from services.runtime import is_production
-from services.problems import correlation_id, install_problem_handlers, problem_response
-from services.case_store import CaseWriteConflict
+from security.authentication import AUTH_REQUIRED, close_auth_pool, require_authenticated_user, start_auth_pool
+from security.security import limiter, require_admin_api_key, require_api_key
+from security.request_security import RequestSecurityMiddleware
+from documents.workspace_lock import WorkspaceUnavailable
+from shared.runtime import is_production
+from shared.problems import correlation_id, install_problem_handlers, problem_response
+from analysis.case_store import CaseWriteConflict
 from db.vector_store import VectorStoreUnavailable
 from psycopg import OperationalError
 from psycopg_pool import PoolTimeout
-from services.n8n_orchestrator import N8nOrchestratorError
-from services.analysis_dispatcher import start_dispatcher,stop_dispatcher,DispatcherUnavailable
+from workflows.n8n_orchestrator import N8nOrchestratorError
+from analysis.analysis_dispatcher import start_dispatcher,stop_dispatcher,DispatcherUnavailable
 
 configure_logging()
 configure_tracing()
@@ -223,7 +229,7 @@ async def readiness():
         except Exception:
             return problem_response(503, "The service is not ready.", headers={"Retry-After": "3"})
     if os.getenv('ANALYSIS_DISPATCH_ENABLED','false').lower()=='true':
-        from services.analysis_dispatcher import require_dispatcher
+        from analysis.analysis_dispatcher import require_dispatcher
         try:require_dispatcher()
         except DispatcherUnavailable:
             return problem_response(503,'Background analysis is not ready.',headers={'Retry-After':'3'})

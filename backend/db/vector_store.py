@@ -197,7 +197,7 @@ class PgVectorStore:
 
     @contextmanager
     def transaction(self, workspace_id):
-        from services.workspace_lock import workspace_access
+        from documents.workspace_lock import workspace_access
 
         workspace(workspace_id)
         with workspace_access(workspace_id), self.pool.connection() as conn:

@@ -36,4 +36,4 @@ system is safe. The actual infrastructure, AI provider and domains are not selec
   never assume a local snapshot or one store's restore recovers the entire case.
 
 Controls and tests are subject to the deployment gates in
-`docs/SECURITY_RELEASE_GATE.md` and `docs/engineering/RELEASE_RUNBOOK.md`.
+`docs/security/SECURITY_RELEASE_GATE.md` and `docs/engineering/RELEASE_RUNBOOK.md`.

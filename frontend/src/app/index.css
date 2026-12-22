@@ -1,0 +1,19 @@
+@import 'tailwindcss';
+@import '../shared/ui/foundation.css';
+@import './workspace.css';
+@import '../intelligence/intelligence.css';
+@import '../chat/assistant.css';
+@import '../auth/account.css';
+
+@theme {
+  --color-gold: #91b6ff;
+  --color-bg: #0b0b0d;
+  --color-panel: #141416;
+  --color-panel-border: #303034;
+  --font-sans: 'Inter', 'Segoe UI', ui-sans-serif, system-ui, sans-serif;
+  --font-display: 'Inter', 'Segoe UI', ui-sans-serif, system-ui, sans-serif;
+  --animate-fade-in-up: fade-in-up 0.3s ease both;
+  --animate-blink: blink 1s step-end infinite;
+  --animate-shimmer: shimmer 1.8s ease-in-out infinite;
+  --animate-modal-in: fade-in-up 0.2s ease both;
+}

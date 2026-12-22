@@ -1,8 +1,8 @@
-<p align="center"><img src="docs/banner.svg" width="100%" alt="NOMIKOS SYNERGATHS — evidence-first document intelligence" /></p>
+<p align="center"><img src="docs/assets/banner.svg" width="100%" alt="NOMIKOS SYNERGATHS — evidence-first document intelligence" /></p>
 
 <p align="center"><strong>Understand the document. Trace the evidence. Keep people in control.</strong><br />PDF analysis · facts and deadlines · risk review · cited answers</p>
 
-<p align="center"><a href="docs/DEMO.md">Interactive demo</a> · <a href="docs/live-demo/README.md">Real application walkthrough</a> · <a href="#the-product">Product</a> · <a href="#architecture">Architecture</a> · <a href="#run-locally">Run locally</a> · <a href="#verification-and-release-status">Verification</a> · <a href="docs/README.el.md">Ελληνικά</a></p>
+<p align="center"><a href="docs/demo/DEMO.md">Interactive demo</a> · <a href="docs/demo/live/README.md">Real application walkthrough</a> · <a href="#the-product">Product</a> · <a href="#architecture">Architecture</a> · <a href="#run-locally">Run locally</a> · <a href="#verification-and-release-status">Verification</a> · <a href="docs/README.el.md">Ελληνικά</a></p>
 
 <p align="center">
 <img alt="Python" src="https://img.shields.io/badge/Python-3.12-3776AB?style=flat-square&logo=python&logoColor=white" />
@@ -12,7 +12,7 @@
 <img alt="MIT license" src="https://img.shields.io/badge/License-MIT-80DDBD?style=flat-square" />
 </p>
 
-> **Release status:** Development project; not approved for production or real customer documents. AI output can be wrong and must be reviewed against the source. [Security release gate](docs/SECURITY_RELEASE_GATE.md) · [Remaining work](docs/engineering/ROADMAP.md)
+> **Release status:** Development project; not approved for production or real customer documents. AI output can be wrong and must be reviewed against the source. [Security release gate](docs/security/SECURITY_RELEASE_GATE.md) · [Remaining work](docs/engineering/ROADMAP.md)
 
 ## The product
 
@@ -28,7 +28,7 @@ This is an investigative aid, not a substitute for legal advice or professional 
 
 <p align="center"><img src="docs/assets/demo-overview.jpg" width="100%" alt="Interactive demo overview with synthetic document findings" /></p>
 
-*The image uses synthetic demo data. The [local application walkthrough](docs/live-demo/README.md) shows two real AI questions on a synthetic PDF, including observed OCR and retrieval limitations. The earlier [isolated mock demo](docs/demo/README.md) is also available.*
+*The image uses synthetic demo data. The [local application walkthrough](docs/demo/live/README.md) shows two real AI questions on a synthetic PDF, including observed OCR and retrieval limitations. The earlier [isolated mock demo](docs/demo/README.md) is also available.*
 
 ## What to inspect in the code
 
@@ -37,9 +37,9 @@ This is an investigative aid, not a substitute for legal advice or professional 
 | Workspace isolation | PostgreSQL/pgvector with restricted roles and row-level security | [Vector store](backend/db/vector_store.py) · [storage evidence](docs/engineering/SECURE_STORAGE.md) |
 | Unsafe uploads | Isolated PDF worker, scanning and visual reconstruction; deployment remains a release gate | [PDF worker](security/pdf_worker/README.md) |
 | Lost responses and duplicate work | Persisted jobs, stage claims and explicit uncertain-result reconciliation | [Durable analysis](docs/engineering/DURABLE_ANALYSIS.md) |
-| Unreliable citations | Source-bound evidence and fail-closed audit paths | [Auditor](backend/services/auditor.py) · [release gate](docs/SECURITY_RELEASE_GATE.md) |
-| Identity and sessions | Better Auth and authenticated workspace scope | [Authentication](docs/AUTHENTICATION.md) |
-| Recovery | Local encrypted backups and isolated restore drills; offsite recovery is pending | [Retention and recovery](docs/DATA_RETENTION_AND_RECOVERY.md) |
+| Unreliable citations | Source-bound evidence and fail-closed audit paths | [Auditor](backend/audit/auditor.py) · [release gate](docs/security/SECURITY_RELEASE_GATE.md) |
+| Identity and sessions | Better Auth and authenticated workspace scope | [Authentication](docs/security/AUTHENTICATION.md) |
+| Recovery | Local encrypted backups and isolated restore drills; offsite recovery is pending | [Retention and recovery](docs/operations/DATA_RETENTION_AND_RECOVERY.md) |
 
 ## Architecture
 
@@ -56,7 +56,7 @@ flowchart LR
   API --> Model[Configured AI provider]
 ```
 
-The application submits a document workflow through n8n, persists case stages and checks evidence before presenting results. Relevant excerpts may be sent to the configured AI provider. [Architecture](docs/ARCHITECTURE.md) · [API contracts](docs/API_CONTRACTS.md) · [Project layout](docs/PROJECT_LAYOUT.md)
+The application submits a document workflow through n8n, persists case stages and checks evidence before presenting results. Relevant excerpts may be sent to the configured AI provider. [Architecture](docs/architecture/ARCHITECTURE.md) · [API contracts](docs/architecture/API_CONTRACTS.md) · [Project layout](docs/architecture/PROJECT_LAYOUT.md)
 
 ## Technology
 
@@ -79,11 +79,11 @@ npm --prefix frontend ci
 npm --prefix frontend run demo
 ```
 
-Open http://127.0.0.1:5198 and select the sample document. No real accounts, PDFs or live AI provider calls are involved. The answers were recorded from synthetic excerpts and are not independently verified. See [demo scope and limitations](docs/DEMO.md).
+Open http://127.0.0.1:5198 and select the sample document. No real accounts, PDFs or live AI provider calls are involved. The answers were recorded from synthetic excerpts and are not independently verified. See [demo scope and limitations](docs/demo/DEMO.md).
 
 ## Run locally
 
-Use Python 3.12, Node.js 22 and Docker with Compose. The full stack requires separate configuration for PostgreSQL, authentication, n8n and the PDF worker; there is no one-command production deployment. Follow the [development setup](docs/DEVELOPMENT.md), [authentication guide](docs/AUTHENTICATION.md), [n8n setup](n8n/README.md) and [PDF worker setup](security/pdf_worker/README.md). Keep secrets in ignored local environment files.
+Use Python 3.12, Node.js 22 and Docker with Compose. The full stack requires separate configuration for PostgreSQL, authentication, n8n and the PDF worker; there is no one-command production deployment. Follow the [development setup](docs/development/DEVELOPMENT.md), [authentication guide](docs/security/AUTHENTICATION.md), [n8n setup](n8n/README.md) and [PDF worker setup](security/pdf_worker/README.md). Keep secrets in ignored local environment files.
 
 From the repository root, after installing the documented dependencies:
 
@@ -100,4 +100,4 @@ The integration suite uses a disposable database and requires the documented loc
 
 Local results and their exact scope are recorded in [validation](docs/engineering/VALIDATION.md). The latest recorded isolated backend run passed 284 tests using a patched dependency overlay; PostgreSQL isolation, browser behavior, auth sessions and PDF processing were also checked locally. These dated checks are not a guarantee for a new deployment, and the patched dependency was not installed into the running local backend. Hosted CI success, signed release artifacts, production security configuration and offsite recovery remain unverified. GitHub Actions are subject to the account's usage budget.
 
-For any release, follow the [release runbook](docs/engineering/RELEASE_RUNBOOK.md). Report security issues privately as described in [SECURITY.md](SECURITY.md). Contributions are welcome under the [contribution guide](CONTRIBUTING.md); licensed under [MIT](LICENSE).
+For any release, follow the [release runbook](docs/engineering/RELEASE_RUNBOOK.md). Report security issues privately as described in [SECURITY.md](.github/SECURITY.md). Contributions are welcome under the [contribution guide](.github/CONTRIBUTING.md); licensed under [MIT](LICENSE).

@@ -44,4 +44,4 @@ Render backend blueprint does not deploy this worker or ClamAV.
 - ClamAV rejected the in-memory EICAR test string; no EICAR file was stored.
 - Regression tests cover PDF JavaScript removal, embedded-file rejection,
   missing authentication, scanner failure, timeout, and invalid OCR output.
-- Review `docs/SECURITY_RELEASE_GATE.md` before accepting customer documents.
+- Review `docs/security/SECURITY_RELEASE_GATE.md` before accepting customer documents.

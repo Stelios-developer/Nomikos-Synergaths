@@ -7,10 +7,10 @@ import pytest
 
 import db.vector_store as vector_store
 from tests.vector_fake import MemoryVectors
-import services.case_store as case_store_module
-import services.evaluator as evaluator_module
-import services.observability as observability_module
-import services.pdf_storage as pdf_storage_module
+import analysis.case_store as case_store_module
+import evaluation.evaluator as evaluator_module
+import observability.observability as observability_module
+import documents.pdf_storage as pdf_storage_module
 
 
 @pytest.fixture(autouse=True)
@@ -61,7 +61,7 @@ def scanned_pdf_factory(tmp_path):
 
 @pytest.fixture
 def fake_embeddings(monkeypatch):
-    import services.ingestion as ingestion_module
+    import documents.ingestion as ingestion_module
 
     def _fake_embed_texts(texts):
         return [[random.random() for _ in range(8)] for _ in texts]
@@ -87,9 +87,9 @@ def isolate_llm_provider(monkeypatch):
 
 @pytest.fixture(autouse=True)
 def isolate_dependency_guard(monkeypatch):
-    bridge = sys.modules.get("services.n8n_orchestrator")
+    bridge = sys.modules.get("workflows.n8n_orchestrator")
     if bridge is not None:
-        from services.resilience import DependencyGuard
+        from shared.resilience import DependencyGuard
         monkeypatch.setattr(bridge, "_workflow_guard", DependencyGuard(
             count_failure=lambda exc: isinstance(exc, bridge.N8nOrchestratorError) and exc.retryable,
         ))

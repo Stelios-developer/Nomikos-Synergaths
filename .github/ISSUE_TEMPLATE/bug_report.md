@@ -18,4 +18,4 @@ labels: "bug"
 ## Relevant logs or screenshots
 
 Remove credentials, personal data and document contents. Report security issues
-privately using the guidance in [SECURITY.md](../../SECURITY.md).
+privately using the guidance in [SECURITY.md](../SECURITY.md).
