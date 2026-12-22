@@ -1,9 +1,9 @@
-FROM cgr.dev/chainguard/wolfi-base@sha256:0b179206ab162b12a43bacea1b525a4023e0272005c92d08555c61b1beaedc40
+FROM cgr.dev/chainguard/wolfi-base@sha256:2784fca8e78c1f0625487a63bc01b0c86c5fe66c1f3f67ed6bbed48aa6f16200
 ENV PYTHONDONTWRITEBYTECODE=1 PYTHONUNBUFFERED=1
 ENV PATH="/opt/venv/bin:/usr/bin:/bin"
 WORKDIR /app
 COPY requirements-linux-py312.lock /app/requirements.lock
-RUN apk add --no-cache python-3.12=3.12.16-r1 libstdc++=16.2.0-r2 libgomp=16.2.0-r2 \
+RUN apk add --no-cache python-3.12=3.12.16-r3 libstdc++=16.2.0-r5 libgomp=16.2.0-r5 \
     && python3.12 -m venv /opt/venv \
     && python -m pip install --no-cache-dir --upgrade pip==26.2.2 \
     && python -m pip install --no-cache-dir --require-hashes --only-binary=:all: -r requirements.lock \

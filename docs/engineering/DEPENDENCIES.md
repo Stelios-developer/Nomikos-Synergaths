@@ -66,6 +66,27 @@ wrong-password/tampering rejection and sign-out revocation against the backend.
 Read-only migration planning found the existing local auth schema compatible;
 no schema/account change was needed. This does not verify real mail delivery.
 
+## Security refresh, 2026-12-22
+
+New advisories had made the image and dependency audits fail. This refresh takes the
+smallest fixed versions and adds no waiver.
+
+- Backend and PDF-worker images use the Wolfi base
+  `sha256:2784fca8e78c1f0625487a63bc01b0c86c5fe66c1f3f67ed6bbed48aa6f16200`, with
+  Python 3.12.16-r3 and libstdc++/libgomp 16.2.0-r5. Tesseract stays at 5.5.2-r8.
+- The auth image uses the current Node 22 Alpine base (runtime 22.24.0) and upgrades
+  BusyBox during the build, because the base still carries an older package.
+- Python: filelock 4.3.3, transformers 5.25.1 with huggingface-hub 2.4.0 and
+  tokenizers 0.23.3, langgraph-sdk 0.4.16, langsmith 0.16.12. Vite is 8.3.8.
+- orjson has no fixed release. LangGraph SDK and LangSmith now depend on
+  [meteorjson](https://github.com/trailofbits/meteorjson), a fork of orjson by Trail of
+  Bits, so orjson is no longer installed. The fork is maintained until 31 May 2027;
+  check by then what LangChain uses.
+
+Image gate results: auth 0 and PDF worker 0 records, backend 1. The remaining record is
+CVE-2026-137940 in Pillow 13.0.0 (medium). It has no fixed release yet, so the separate
+Python audit of the backend still fails on it.
+
 ## Release limits
 
 The tested PDF image was promoted to the local worker. Gateway CDR/OCR,
