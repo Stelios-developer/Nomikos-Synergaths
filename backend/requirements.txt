@@ -4,7 +4,7 @@ asyncpg
 psycopg[binary]==3.3.6
 psycopg-pool==3.3.3
 fastapi
-filelock>=4.2.1
+filelock>=4.3.3
 langchain-core
 langchain-text-splitters
 langgraph
@@ -13,7 +13,8 @@ aiohttp>=3.14.4
 certifi>=2026.10.18
 pillow>=13.0.0
 setuptools>=84.1.0
-langgraph-sdk>=0.4.6
+langgraph-sdk>=0.4.16
+langsmith>=0.16.12
 multidict>=6.9.1,<7
 oauthlib>=4.0.1
 urllib3>=2.8.0
