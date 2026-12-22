@@ -74,8 +74,10 @@ smallest fixed versions and adds no waiver.
 - Backend and PDF-worker images use the Wolfi base
   `sha256:2784fca8e78c1f0625487a63bc01b0c86c5fe66c1f3f67ed6bbed48aa6f16200`, with
   Python 3.12.16-r3 and libstdc++/libgomp 16.2.0-r5. Tesseract stays at 5.5.2-r8.
-- The auth image uses the current Node 22 Alpine base (runtime 22.24.0) and upgrades
+- The auth image uses the Node 24 LTS Alpine base (runtime 24.24.0) and upgrades
   BusyBox during the build, because the base still carries an older package.
+- The PDF worker stays on PyMuPDF 1.28 (1.28.2). PyMuPDF 2 also installs layout
+  packages and ONNX Runtime, which the isolated worker does not use.
 - Python: filelock 4.3.3, transformers 5.25.1 with huggingface-hub 2.4.0 and
   tokenizers 0.23.3, langgraph-sdk 0.4.16, langsmith 0.16.12. Vite is 8.3.8.
 - orjson has no fixed release. LangGraph SDK and LangSmith now depend on

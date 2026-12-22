@@ -8,13 +8,13 @@ from pathlib import Path
 import subprocess
 import sys
 
-import fitz
+import pymupdf
 
 ROOT = Path(__file__).resolve().parents[2]
 IMAGE = "dmc/pdf-worker:os-remediation"
 PROGRAM = r"""
 import importlib.util,json,os,sys,shutil
-import fitz
+import pymupdf
 from app import UnsafePdf,run_private_job
 assert os.getuid()==10001
 assert importlib.util.find_spec('pip') is None
@@ -27,7 +27,7 @@ except OSError:
 data=sys.stdin.buffer.read(1024*1024)
 rebuilt=run_private_job('sanitize',data)
 assert int.from_bytes(rebuilt[:4],'big')==1
-with fitz.open(stream=rebuilt[4:],filetype='pdf') as document:
+with pymupdf.open(stream=rebuilt[4:],filetype='pdf') as document:
     assert document.page_count==1
     assert document.embfile_count()==0
     assert document[0].get_links()==[]
@@ -59,7 +59,7 @@ def main():
     image = subprocess.check_output(
         ["docker", "image", "inspect", "--format", "{{.Id}}", name], text=True
     ).strip()
-    with fitz.open() as document:
+    with pymupdf.open() as document:
         page = document.new_page()
         page.insert_text((60, 100), "SYNTHETIC DEADLINE TEST", fontsize=24)
         fonts = [
@@ -79,8 +79,8 @@ def main():
         page.insert_text((60, 260), "Late filing   High   Weekly readiness review", fontsize=16)
         page.insert_link(
             {
-                "kind": fitz.LINK_URI,
-                "from": fitz.Rect(60, 80, 400, 110),
+                "kind": pymupdf.LINK_URI,
+                "from": pymupdf.Rect(60, 80, 400, 110),
                 "uri": "https://example.test/synthetic",
             }
         )

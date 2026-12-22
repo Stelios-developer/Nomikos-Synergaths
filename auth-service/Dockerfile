@@ -1,4 +1,4 @@
-FROM node:22-alpine@sha256:83d923b3c7447fd998cbada9d918d67f64efc7375a104f4ce681f0e8cd496400
+FROM node:24-alpine@sha256:deb5d6677935319519001805859a80efb24b45a7e9e291f574809f3b938eba6f
 # The base image can lag behind Alpine security fixes for these packages.
 RUN apk upgrade --no-cache busybox busybox-binsh ssl_client
 WORKDIR /app

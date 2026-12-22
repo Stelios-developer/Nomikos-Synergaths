@@ -8,7 +8,7 @@
 
 Never commit real `.env` files or credentials.
 
-Use Python 3.12 and Node 22 for the supported CI profiles. From the repository
+Use Python 3.12 and Node 24 for the supported CI profiles. From the repository
 root, create the virtualenv and install the reviewed Windows wheel locks:
 
 ```powershell

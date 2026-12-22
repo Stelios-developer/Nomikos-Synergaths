@@ -83,7 +83,7 @@ Open http://127.0.0.1:5198 and select the sample document. No real accounts, PDF
 
 ## Run locally
 
-Use Python 3.12, Node.js 22 and Docker with Compose. The full stack requires separate configuration for PostgreSQL, authentication, n8n and the PDF worker; there is no one-command production deployment. Follow the [development setup](docs/development/DEVELOPMENT.md), [authentication guide](docs/security/AUTHENTICATION.md), [n8n setup](n8n/README.md) and [PDF worker setup](security/pdf_worker/README.md). Keep secrets in ignored local environment files.
+Use Python 3.12, Node.js 24 and Docker with Compose. The full stack requires separate configuration for PostgreSQL, authentication, n8n and the PDF worker; there is no one-command production deployment. Follow the [development setup](docs/development/DEVELOPMENT.md), [authentication guide](docs/security/AUTHENTICATION.md), [n8n setup](n8n/README.md) and [PDF worker setup](security/pdf_worker/README.md). Keep secrets in ignored local environment files.
 
 From the repository root, after installing the documented dependencies:
 
