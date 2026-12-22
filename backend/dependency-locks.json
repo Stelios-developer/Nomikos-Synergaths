@@ -9,7 +9,7 @@
     "backend/requirements-test.lock": "009adb368c08e4a1bc4727c30faa4e70ddedef4938e867a8b59b17ca4d69b631",
     "backend/requirements-win-py312.lock": "22cd2486f77620d13fd7965973a15dbcdbffc189f90257dc31f9f91a3bf114de",
     "backend/requirements.txt": "3bd232997bf90a05e1ee7613a2b90a9d7dc0644d79d94f786d2781c94de4d94f",
-    "security/pdf_worker/requirements-linux-py312.lock": "1b930d92b250da11b97fb03758e3b86a250362c583367649baae16b4de3909f8",
-    "security/pdf_worker/requirements.txt": "c65b09a873d04e6f784cb6cc5b87ae03a047995e54202b1964cc413c4b3f5847"
+    "security/pdf_worker/requirements-linux-py312.lock": "8fef9433235a94f9e143e9025e9b638b0381118fc341727cf9c2338480cb8f0a",
+    "security/pdf_worker/requirements.txt": "429d6b6f641066b8d3b59bd6990962743f3d85fcd3409a980e3551bb42628259"
   }
 }

@@ -14,7 +14,7 @@ import subprocess
 import sys
 import tempfile
 
-import fitz
+import pymupdf
 from fastapi import FastAPI, HTTPException, Request, Response
 
 MAX_INPUT_BYTES = int(os.getenv("MAX_UPLOAD_SIZE_MB", "20")) * 1024 * 1024
@@ -93,14 +93,14 @@ def scan_with_clamav(contents: bytes) -> None:
 def reconstruct_pdf(contents: bytes) -> tuple[bytes, int]:
     """Rasterize each page into a new image-only PDF, without source objects."""
     try:
-        with fitz.open(stream=contents, filetype="pdf") as source:
+        with pymupdf.open(stream=contents, filetype="pdf") as source:
             if source.is_encrypted or source.needs_pass:
                 raise UnsafePdf("Password-protected PDFs are not supported.")
             if source.embfile_count() > 0:
                 raise UnsafePdf("PDFs with embedded files are not supported.")
             if not 1 <= source.page_count <= MAX_PAGES:
                 raise UnsafePdf(f"PDFs must contain between 1 and {MAX_PAGES} pages.")
-            result = fitz.open()
+            result = pymupdf.open()
             try:
                 for original in source:
                     rect = original.rect
@@ -108,7 +108,7 @@ def reconstruct_pdf(contents: bytes) -> tuple[bytes, int]:
                         raise UnsafePdf("The PDF contains an unsupported page size.")
                     if rect.width * rect.height * RENDER_ZOOM * RENDER_ZOOM > MAX_PAGE_PIXELS:
                         raise UnsafePdf("The PDF page is too large to reconstruct safely.")
-                    pixmap = original.get_pixmap(matrix=fitz.Matrix(RENDER_ZOOM, RENDER_ZOOM), alpha=False)
+                    pixmap = original.get_pixmap(matrix=pymupdf.Matrix(RENDER_ZOOM, RENDER_ZOOM), alpha=False)
                     image = pixmap.tobytes("jpeg", jpg_quality=95)
                     page = result.new_page(width=rect.width, height=rect.height)
                     page.insert_image(page.rect, stream=image)
@@ -129,14 +129,14 @@ def reconstruct_pdf(contents: bytes) -> tuple[bytes, int]:
 def extract_ocr_pages(contents: bytes) -> list[dict]:
     """OCR only the already-reconstructed image PDF, never original objects."""
     try:
-        with fitz.open(stream=contents, filetype="pdf") as document:
+        with pymupdf.open(stream=contents, filetype="pdf") as document:
             if not 1 <= document.page_count <= MAX_PAGES:
                 raise UnsafePdf("Invalid OCR page count.")
             pages = []
             for index, page in enumerate(document):
                 if page.rect.width * page.rect.height * OCR_ZOOM * OCR_ZOOM > MAX_PAGE_PIXELS:
                     raise UnsafePdf("The PDF page is too large to OCR safely.")
-                pixels = page.get_pixmap(matrix=fitz.Matrix(OCR_ZOOM, OCR_ZOOM), alpha=False)
+                pixels = page.get_pixmap(matrix=pymupdf.Matrix(OCR_ZOOM, OCR_ZOOM), alpha=False)
                 completed = subprocess.run(
                     ["tesseract", "stdin", "stdout", "-l", "ell+eng", "--psm", "4"],
                     input=pixels.tobytes("png"),
