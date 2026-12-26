@@ -1,3 +1,5 @@
+import pytest
+
 from llm import llm
 
 
@@ -238,3 +240,72 @@ def test_call_with_tools_anthropic_returns_none_when_only_text(monkeypatch):
 
     assert result["tool_call"] is None
     assert result["text"] == "here is my answer"
+
+
+def _openai_reply(content, finish_reason, tool_calls=None):
+    from unittest.mock import MagicMock
+    client = MagicMock()
+    client.chat.completions.create.return_value.choices = [
+        MagicMock(message=MagicMock(content=content, tool_calls=tool_calls), finish_reason=finish_reason)
+    ]
+    return client
+
+
+def _anthropic_reply(text, stop_reason):
+    from unittest.mock import MagicMock
+    client = MagicMock()
+    client.messages.create.return_value = MagicMock(content=[MagicMock(type="text", text=text)], stop_reason=stop_reason)
+    stream = client.messages.stream.return_value.__enter__.return_value
+    stream.text_stream = [text]
+    stream.get_final_message.return_value.stop_reason = stop_reason
+    return client
+
+
+def _openai_stream(finish_reason):
+    from unittest.mock import MagicMock
+    client = MagicMock()
+    stream = client.chat.completions.create.return_value
+    stream.__iter__.return_value = iter([
+        MagicMock(choices=[MagicMock(delta=MagicMock(content="half an"), finish_reason=None)], usage=None),
+        MagicMock(choices=[MagicMock(delta=MagicMock(content=None), finish_reason=finish_reason)], usage=None),
+        MagicMock(choices=[], usage=None),  # the last chunk only carries the usage
+    ])
+    return client
+
+
+@pytest.mark.parametrize("reason, cut", [("length", True), ("content_filter", True), ("stop", False)])
+def test_unfinished_openai_answer_says_so(monkeypatch, reason, cut):
+    monkeypatch.delenv("LLM_PROVIDER", raising=False)
+    monkeypatch.setattr(llm, "_openai", lambda: _openai_reply("half an", reason))
+    expected = f"half an\n\n{llm.CUT_NOTICE}" if cut else "half an"
+    assert llm.generate_answer("q", []) == expected
+    assert llm.complete("q", mark_cut=True) == expected
+    # Internal steps (queries, scores, JSON) never see the notice.
+    assert llm.complete("q") == "half an"
+    monkeypatch.setattr(llm, "_openai", lambda: _openai_stream(reason))
+    assert "".join(llm.stream_answer("q", [])) == expected
+
+
+@pytest.mark.parametrize("reason, cut", [("max_tokens", True), ("refusal", True), ("end_turn", False)])
+def test_unfinished_anthropic_answer_says_so(monkeypatch, reason, cut):
+    monkeypatch.setenv("LLM_PROVIDER", "anthropic")
+    monkeypatch.setattr(llm, "_anthropic", lambda: _anthropic_reply("half an", reason))
+    expected = f"half an\n\n{llm.CUT_NOTICE}" if cut else "half an"
+    assert llm.generate_answer("q", []) == expected
+    assert llm.complete("q", mark_cut=True) == expected
+    assert llm.complete("q") == "half an"
+    assert "".join(llm.stream_answer("q", [])) == expected
+    assert llm.call_with_tools("q", [])["cut"] is cut
+
+
+def test_tool_arguments_that_stop_in_the_middle_are_not_a_call(monkeypatch):
+    from unittest.mock import MagicMock
+    monkeypatch.delenv("LLM_PROVIDER", raising=False)
+    half = MagicMock()
+    half.function.name = "finish"
+    half.function.arguments = '{"summary": "The rate is'
+    monkeypatch.setattr(llm, "_openai", lambda: _openai_reply(None, "length", [half]))
+    assert llm.call_with_tools("q", []) == {"tool_call": None, "text": "", "cut": True}
+    monkeypatch.setattr(llm, "_openai", lambda: _openai_reply(None, "stop", [half]))
+    with pytest.raises(ValueError):
+        llm.call_with_tools("q", [])

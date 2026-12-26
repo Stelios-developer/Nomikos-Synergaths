@@ -139,6 +139,6 @@ def run_panel_stream(
     moderator_prompt = (
         f"{MODERATOR_INSTRUCTIONS}\n\nΕρώτηση: {question}\n\nΟι τρεις γνώμες:\n{opinions_text}"
     )
-    moderator_summary = complete(moderator_prompt, max_tokens=700)
+    moderator_summary = complete(moderator_prompt, max_tokens=700, mark_cut=True)
 
     yield ("done", {"moderator_summary": moderator_summary})

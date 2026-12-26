@@ -48,6 +48,31 @@ SYSTEM_PROMPT = (
 # a long chat session doesn't blow up token usage/cost per message.
 MAX_HISTORY_MESSAGES = 10
 
+# Added to the end of every answer a person reads when the provider stopped before it was finished
+# (length limit, content filter). It is part of the text, so it survives streaming, history and copying.
+CUT_NOTICE = (
+    "**Η απάντηση κόπηκε εδώ και δεν είναι ολόκληρη.** "
+    "Κάνε μια πιο συγκεκριμένη ερώτηση για να δεις τη συνέχεια."
+)
+_CUT_REASONS = {
+    "max_tokens", "model_context_window_exceeded", "refusal",  # Anthropic
+    "length", "content_filter",  # OpenAI
+}
+
+
+def _was_cut(reason) -> bool:
+    return isinstance(reason, str) and reason in _CUT_REASONS
+
+
+def with_cut_notice(text: str) -> str:
+    return f"{text.rstrip()}\n\n{CUT_NOTICE}".lstrip()
+
+
+def without_cut_notice(text: str) -> str:
+    """The answer itself, for checks that must not judge the notice as one of its claims."""
+    return text.replace(CUT_NOTICE, "").rstrip()
+
+
 _openai_client = None
 _anthropic_client = None
 
@@ -104,14 +129,15 @@ def _openai_usage(resp) -> tuple[int, int]:
         return 0, 0
 
 
-def complete(prompt: str, max_tokens: int = 100) -> str:
+def complete(prompt: str, max_tokens: int = 100, *, mark_cut: bool = False) -> str:
     """
     Single-turn, no-system-prompt completion, following LLM_PROVIDER just
     like generate_answer/stream_answer. Used for every small utility call
     in the app that doesn't need the full document-grounded system prompt:
     the agent's evaluate (yes/no), rephrase, and condense-question steps
     (agents/agent.py), and the faithfulness/relevance evaluator
-    (evaluation/evaluator.py).
+    (evaluation/evaluator.py). Text that is shown to a person asks for
+    `mark_cut`, so an unfinished answer says that it is unfinished.
     """
     start = time.perf_counter()
     with traced_span("llm.complete", provider=provider()):
@@ -125,7 +151,7 @@ def complete(prompt: str, max_tokens: int = 100) -> str:
             text = resp.content[0].text.strip()
             in_tok, out_tok = _anthropic_usage(resp)
             record_llm_usage(ANTHROPIC_MODEL, "complete", in_tok, out_tok, (time.perf_counter() - start) * 1000)
-            return text
+            return with_cut_notice(text) if mark_cut and _was_cut(resp.stop_reason) else text
 
         resp = _openai().chat.completions.create(
             timeout=remaining(),
@@ -136,7 +162,7 @@ def complete(prompt: str, max_tokens: int = 100) -> str:
         text = resp.choices[0].message.content.strip()
         in_tok, out_tok = _openai_usage(resp)
         record_llm_usage(OPENAI_MODEL, "complete", in_tok, out_tok, (time.perf_counter() - start) * 1000)
-        return text
+        return with_cut_notice(text) if mark_cut and _was_cut(resp.choices[0].finish_reason) else text
 
 
 def generate_with_system(
@@ -169,7 +195,8 @@ def generate_with_system(
             )
             in_tok, out_tok = _anthropic_usage(resp)
             record_llm_usage(ANTHROPIC_MODEL, "generate_with_system", in_tok, out_tok, (time.perf_counter() - start) * 1000)
-            return resp.content[0].text
+            text = resp.content[0].text
+            return with_cut_notice(text) if _was_cut(resp.stop_reason) else text
 
         resp = _openai().chat.completions.create(
             timeout=remaining(),
@@ -182,7 +209,8 @@ def generate_with_system(
         )
         in_tok, out_tok = _openai_usage(resp)
         record_llm_usage(OPENAI_MODEL, "generate_with_system", in_tok, out_tok, (time.perf_counter() - start) * 1000)
-        return resp.choices[0].message.content
+        text = resp.choices[0].message.content
+        return with_cut_notice(text or "") if _was_cut(resp.choices[0].finish_reason) else text
 
 
 def generate_answer(question: str, chunks: list[dict], history: list[dict] | None = None) -> str:
@@ -200,7 +228,8 @@ def stream_answer(question: str, chunks: list[dict], history: list[dict] | None 
 
     Usage/cost is only knowable once the stream is fully drained (the
     provider reports it in the final chunk/message), so it's recorded
-    after the last token is yielded rather than up front.
+    after the last token is yielded rather than up front. The same goes for
+    the reason the provider stopped: an unfinished answer ends with CUT_NOTICE.
     """
     context = _build_context(chunks)
     user_message = f"Έγγραφα:\n{context}\n\nΕρώτηση: {question}"
@@ -216,6 +245,7 @@ def stream_answer(question: str, chunks: list[dict], history: list[dict] | None 
     # wrong context raises:
     #   ValueError: <Token ...> was created in a different Context
     # Manually starting/ending the span avoids any context-attach/detach entirely.
+    stop_reason = None
     span = _tracer().start_span("llm.stream_answer")
     span.set_attribute("request_id", get_request_id())
     span.set_attribute("provider", provider())
@@ -234,6 +264,7 @@ def stream_answer(question: str, chunks: list[dict], history: list[dict] | None 
                 try:
                     final_message = stream.get_final_message()
                     in_tok, out_tok = _anthropic_usage(final_message)
+                    stop_reason = final_message.stop_reason
                 except Exception:
                     in_tok, out_tok = 0, 0
                 record_llm_usage(ANTHROPIC_MODEL, "stream_answer", in_tok, out_tok, (time.perf_counter() - start) * 1000)
@@ -258,6 +289,7 @@ def stream_answer(question: str, chunks: list[dict], history: list[dict] | None 
                         delta = chunk.choices[0].delta.content
                         if delta:
                             yield delta
+                        stop_reason = getattr(chunk.choices[0], "finish_reason", None) or stop_reason
                     usage = getattr(chunk, "usage", None)
                     if usage:
                         in_tok, out_tok = _openai_usage(chunk)
@@ -266,6 +298,8 @@ def stream_answer(question: str, chunks: list[dict], history: list[dict] | None 
                 # all release the local HTTP connection, including partial reads.
                 stream.close()
             record_llm_usage(OPENAI_MODEL, "stream_answer", in_tok, out_tok, (time.perf_counter() - start) * 1000)
+        if _was_cut(stop_reason):
+            yield f"\n\n{CUT_NOTICE}"
     except Exception as exc:
         span.record_exception(RuntimeError(type(exc).__name__))
         span.set_status(Status(StatusCode.ERROR, type(exc).__name__))
@@ -344,10 +378,10 @@ def call_with_tools(prompt: str, tools: list[dict], max_tokens: int = 1000) -> d
     slightly larger prompt on later iterations — acceptable given the
     loop's small iteration cap.
 
-    Returns {"tool_call": {"name": str, "input": dict} | None, "text": str}.
+    Returns {"tool_call": {"name": str, "input": dict} | None, "text": str, "cut": bool}.
     tool_call is None when the model responded with plain text instead of
     invoking a tool — the ReAct loop treats that the same as an explicit
-    "finish" call.
+    "finish" call. `cut` says that the provider stopped before it was finished.
     """
     start = time.perf_counter()
     with traced_span("llm.call_with_tools", provider=provider()):
@@ -362,12 +396,13 @@ def call_with_tools(prompt: str, tools: list[dict], max_tokens: int = 1000) -> d
             in_tok, out_tok = _anthropic_usage(resp)
             record_llm_usage(ANTHROPIC_MODEL, "call_with_tools", in_tok, out_tok, (time.perf_counter() - start) * 1000)
 
+            cut = _was_cut(resp.stop_reason)
             tool_use_blocks = [b for b in resp.content if b.type == "tool_use"]
             text_blocks = [b.text for b in resp.content if b.type == "text"]
             if tool_use_blocks:
                 block = tool_use_blocks[0]
-                return {"tool_call": {"name": block.name, "input": block.input}, "text": "\n".join(text_blocks)}
-            return {"tool_call": None, "text": "\n".join(text_blocks)}
+                return {"tool_call": {"name": block.name, "input": block.input}, "text": "\n".join(text_blocks), "cut": cut}
+            return {"tool_call": None, "text": "\n".join(text_blocks), "cut": cut}
 
         resp = _openai().chat.completions.create(
             timeout=remaining(),
@@ -380,7 +415,15 @@ def call_with_tools(prompt: str, tools: list[dict], max_tokens: int = 1000) -> d
         record_llm_usage(OPENAI_MODEL, "call_with_tools", in_tok, out_tok, (time.perf_counter() - start) * 1000)
 
         msg = resp.choices[0].message
+        cut = _was_cut(resp.choices[0].finish_reason)
         if msg.tool_calls:
             tc = msg.tool_calls[0]
-            return {"tool_call": {"name": tc.function.name, "input": json.loads(tc.function.arguments)}, "text": msg.content or ""}
-        return {"tool_call": None, "text": msg.content or ""}
+            try:
+                arguments = json.loads(tc.function.arguments)
+            except json.JSONDecodeError:
+                # Arguments that stop in the middle are not a call to act on.
+                if not cut:
+                    raise
+                return {"tool_call": None, "text": msg.content or "", "cut": True}
+            return {"tool_call": {"name": tc.function.name, "input": arguments}, "text": msg.content or "", "cut": cut}
+        return {"tool_call": None, "text": msg.content or "", "cut": cut}

@@ -3,6 +3,7 @@ from unittest.mock import patch
 import pytest
 
 import audit.auditor as auditor
+from llm.llm import CUT_NOTICE
 
 CHUNKS = [{"text": "The R&D deduction rate is 24%.", "filename": "tax.pdf", "page_number": 2, "chunk_index": 0}]
 
@@ -171,3 +172,10 @@ def test_audit_answer_fails_closed_when_model_call_errors():
     assert result[0]["supported"] is False
     assert result[0]["verification_unavailable"] is True
     assert "provider unavailable" not in result[0]["reason"]
+
+
+def test_the_cut_notice_is_not_audited_as_a_claim():
+    with patch.object(auditor, "complete", return_value='[{"supported": false, "reason": "no source"}]') as mock_complete:
+        result = auditor.audit_answer(f"The rate is\n\n{CUT_NOTICE}", [{"text": "24%"}])
+    assert [item["text"] for item in result] == ["The rate is"]
+    assert CUT_NOTICE not in mock_complete.call_args.args[0]

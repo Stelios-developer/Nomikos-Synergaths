@@ -3,6 +3,7 @@ from unittest.mock import patch
 import agents.agent as agent
 import evaluation.evaluator as evaluator
 import agents.supervisor as supervisor
+from llm.llm import CUT_NOTICE
 
 
 FAKE_CHUNKS = [{"text": "The R&D deduction rate is 24%.", "filename": "tax.pdf", "page_number": 2, "chunk_index": 0}]
@@ -48,3 +49,11 @@ def test_supervisor_stops_after_its_step_limit():
 
     assert len([event for event in events if event[0] == "route"]) == supervisor.MAX_SUPERVISOR_STEPS
     assert events[-1][1]["error"] is True
+
+
+def test_unfinished_summary_is_not_shown_as_complete():
+    cut_call = {**_tool_call("finish", summary="The rate is"), "cut": True}
+    for response, start in ((cut_call, "The rate is\n\n"), ({"tool_call": None, "text": "", "cut": True}, "")):
+        with patch.object(supervisor, "call_with_tools", return_value=response):
+            events = list(supervisor.run_supervisor_stream("Hello"))
+        assert events == [("done", {"summary": start + CUT_NOTICE})]
