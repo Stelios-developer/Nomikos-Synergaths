@@ -6,7 +6,7 @@ shared RAG pipeline, and then turns that evidence into one final answer.
 """
 from agents.agent import agentic_retrieve_stream
 from evaluation.evaluator import evaluate_and_store
-from llm.llm import call_with_tools, stream_answer
+from llm.llm import call_with_tools, stream_answer, with_cut_notice
 from security.session_scope import DEFAULT_SESSION_ID
 
 MAX_SUPERVISOR_STEPS = 4
@@ -95,7 +95,10 @@ def run_supervisor_stream(
 
         if tool_call is None or tool_call["name"] == "finish":
             summary = tool_call["input"].get("summary") if tool_call else None
-            yield ("done", {"summary": summary or response["text"] or "Completed."})
+            summary = summary or response["text"]
+            if response.get("cut"):
+                summary = with_cut_notice(summary)
+            yield ("done", {"summary": summary or "Completed."})
             return
 
         if tool_call["name"] == "search_documents":

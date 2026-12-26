@@ -16,7 +16,7 @@ import os
 import sqlite3
 from datetime import datetime, timezone
 
-from llm.llm import score
+from llm.llm import score, without_cut_notice
 
 DB_PATH = os.getenv("EVAL_DB_PATH", "./evaluation.db")
 
@@ -39,7 +39,7 @@ def _get_conn() -> sqlite3.Connection:
 def faithfulness_score(answer: str, chunks: list[dict]) -> float:
     context = "\n\n".join(c["text"] for c in chunks)
     prompt = (
-        f"Αποσπάσματα εγγράφων:\n{context}\n\nΑπάντηση: {answer}\n\n"
+        f"Αποσπάσματα εγγράφων:\n{context}\n\nΑπάντηση: {without_cut_notice(answer)}\n\n"
         "Η απάντηση περιέχει πληροφορίες που ΔΕΝ υπάρχουν στα παραπάνω αποσπάσματα; "
         "Score 0.0-1.0 όπου 1.0 = πλήρως faithful (καμία εξωτερική πληροφορία)."
     )

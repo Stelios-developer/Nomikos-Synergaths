@@ -21,7 +21,7 @@ actually want to know which specific claim to double-check.
 import json
 import re
 
-from llm.llm import complete
+from llm.llm import complete, without_cut_notice
 
 _SENTENCE_BOUNDARY_RE = re.compile(r"[.!?]\s+")
 _MAX_AUDIT_UNITS = 30
@@ -79,7 +79,7 @@ def audit_answer(answer: str, chunks: list[dict]) -> list[dict]:
     Fail closed: positive model verdicts and unavailable or malformed responses
     are unverifiable without human source review, never confirmed support.
     """
-    sentences = _split_sentences(answer)
+    sentences = _split_sentences(without_cut_notice(answer))
     if not sentences:
         return []
 
