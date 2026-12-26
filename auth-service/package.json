@@ -10,7 +10,7 @@
     "db:migrate": "npx @better-auth/cli migrate --config src/auth.ts"
   },
   "dependencies": {
-    "better-auth": "1.7.14",
+    "better-auth": "1.7.16",
     "dotenv": "^18.0.10",
     "pg": "^8.23.1",
     "tsx": "^4.23.16"
